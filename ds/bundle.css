@@ -1,0 +1,43 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Montserrat:wght@700;800&display=swap");
+
+body { margin: 0; font-family: var(--font-sans); background: var(--surface); color: var(--ink); -webkit-font-smoothing: antialiased; }
+.mg-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; padding: var(--space-4); }
+.mg-stack { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); }
+
+/* Button */
+.mg-btn { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 600; height: 40px; padding: 0 var(--space-4); display: inline-flex; align-items: center; gap: var(--space-2); border-radius: var(--radius-md); border: 1px solid transparent; cursor: pointer; transition: background-color .12s, border-color .12s, color .12s; }
+.mg-btn-sm { height: 32px; padding: 0 var(--space-3); font-size: 13px; }
+.mg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.mg-btn:disabled { opacity: .45; cursor: not-allowed; }
+.mg-btn-primary { background: var(--brand-blue); color: var(--on-brand); }
+.mg-btn-primary:hover:not(:disabled) { background: var(--brand-blue-hover); }
+.mg-btn-secondary { background: var(--surface-raised); color: var(--ink); border-color: var(--line-strong); }
+.mg-btn-secondary:hover:not(:disabled) { background: var(--surface-tint); }
+.mg-btn-quiet { background: transparent; color: var(--brand-blue); }
+.mg-btn-quiet:hover:not(:disabled) { background: var(--surface-tint); }
+.mg-btn-danger { background: var(--surface-raised); color: var(--stop-ink); border-color: var(--stop-ink); }
+.mg-btn-danger:hover:not(:disabled) { background: var(--stop-soft); }
+
+/* TextField */
+.mg-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 220px; }
+.mg-label { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink); }
+.mg-input { font-family: var(--font-sans); font-size: 16px; line-height: 24px; height: 44px; box-sizing: border-box; padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--line-strong); background: var(--surface-raised); color: var(--ink); }
+.mg-input::placeholder { color: var(--ink-muted); }
+.mg-input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.mg-hint { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink-muted); }
+.mg-field-error .mg-input { border-color: var(--stop-ink); }
+.mg-field-error .mg-hint { color: var(--stop-ink); }
+
+/* StatusChip */
+.mg-chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: var(--radius-pill); font-size: 13px; line-height: 16px; font-weight: 600; background: var(--surface-tint); color: var(--ink-muted); }
+.mg-chip-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.mg-chip-available { background: var(--go-soft); color: var(--go-ink); }
+.mg-chip-available .mg-chip-dot { background: var(--go); }
+.mg-chip-full { background: var(--stop-soft); color: var(--stop-ink); }
+.mg-chip-reserved { background: var(--surface-tint); color: var(--brand-blue); }
+
+/* Card */
+.mg-card { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: var(--space-6); color: var(--ink); }
+.mg-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-4); }
+.mg-card-title { margin: 0; font-family: var(--font-display); font-size: 18px; line-height: 26px; font-weight: 700; }
+.mg-card-meta { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink-muted); margin-top: 2px; }

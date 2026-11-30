@@ -1,0 +1,46 @@
+// Saves screenshots of key screens to .shots/
+import { chromium } from 'playwright-core';
+const url = (f) => new URL('../dist/index.html', import.meta.url).href + f.replace(/^(\w+)\.html(?:#\/)?/, (_, app) => (app === 'index' ? '#/' : `#/${app}/`));
+const b = await chromium.launch({ channel: 'chrome' });
+async function shot(name, f, w, h, login, act) {
+  const c = await b.newContext({ viewport: { width: w, height: h } }), p = await c.newPage();
+  if (login) await p.addInitScript(([k, v]) => sessionStorage.setItem(k, v), login);
+  await p.goto(url(f)); await p.waitForTimeout(500); if (act) await act(p); await p.waitForTimeout(900); await p.screenshot({ path: `.shots/${name}.png` }); await c.close();
+}
+const H = (id) => ['h-user', JSON.stringify({ id, at: Date.now() + 1e6 })], P = (id) => ['p-user', id];
+await shot('index', 'index.html', 1280, 800);
+await shot('v-due', 'visitor.html', 390, 844, null, async (p) => { await p.getByRole('button', { name: 'Find my parking' }).click(); await p.getByRole('button', { name: /^LG4105/ }).click(); });
+await shot('v-review', 'visitor.html', 390, 844, null, async (p) => { await p.getByRole('button', { name: 'Find my parking' }).click(); await p.getByRole('button', { name: /^LG4105/ }).click(); await p.getByRole('button', { name: /^Pay/ }).click(); });
+await shot('d-entry', 'desktop.html#/ngentry1', 1440, 900, null, async (p) => { await p.getByRole('button', { name: 'Car arrives' }).click(); });
+await shot('d-entry-take', 'desktop.html#/ngentry1', 1440, 900, null, async (p) => { await p.getByRole('button', { name: 'Car arrives' }).click(); await p.getByRole('button', { name: 'Take a ticket' }).click(); await p.waitForTimeout(1100); });
+await shot('d-exit-due', 'desktop.html#/ngexit1', 1440, 900, null, async (p) => { await p.getByLabel('Code to scan').selectOption('T:LG4105K'); await p.getByRole('button', { name: 'Scan', exact: true }).click(); });
+await shot('d-kiosk', 'desktop.html#/ngkiosk1', 1440, 900);
+await shot('d-booth', 'desktop.html#/ngbooth1', 1440, 900, null, async (p) => { await p.getByLabel('Password').fill('demo'); await p.getByRole('button', { name: 'Sign in' }).click(); });
+await shot('h-login', 'hospital.html', 1280, 800);
+await shot('h-home', 'hospital.html', 1440, 900, H('u_ha'));
+await shot('h-session', 'hospital.html#/session/s_seed5', 1440, 900, H('u_ha'));
+await shot('h-tariff', 'hospital.html#/tariff/t1', 1440, 900, H('u_ha'));
+await shot('h-sheet', 'hospital.html#/gates', 1440, 900, H('u_ha'), async (p) => { await p.getByRole('button', { name: 'Emergency release: North Garage' }).click(); });
+await shot('h-mobile', 'hospital.html#/sessions', 390, 844, H('u_pm'));
+await shot('p-tenant', 'platform.html#/tenant/lgh', 1440, 900, P('p_sa'));
+await shot('lab-journey', 'lab.html#/journey', 1920, 1080);
+await shot('lab-approvals', 'lab.html#/approvals', 1920, 1080);
+await shot('lab-checks', 'lab.html#/checks', 1440, 900, null, async (p) => { await p.getByRole('button', { name: /Run \d+ flows/ }).click(); await p.waitForTimeout(6000); });
+await shot('lab-staff', 'lab.html#/staff', 1920, 1080);
+await shot('lab-hospital', 'lab.html#/hospital', 1920, 1080);
+await shot('v-home-fr', 'visitor.html', 390, 844, null, async (p) => { await p.getByRole('button', { name: 'Français' }).click(); });
+await shot('d-entry-fr', 'desktop.html#/ngentry1', 1280, 800, null, async (p) => { await p.getByRole('button', { name: 'Français' }).click(); });
+await shot('v-pass', 'visitor.html#/t/LG4105K/tok5', 390, 844, null, async (p) => { await p.getByRole('button', { name: /patient passes/ }).click(); });
+await shot('h-tariffs-m', 'hospital.html#/tariff/t1', 390, 844, H('u_fm'));
+const scanAt = async (p) => { await p.getByLabel('Code to scan').selectOption('T:LG4105K'); await p.getByRole('button', { name: 'Scan', exact: true }).click(); };
+await shot('d-kiosk-access', 'desktop.html#/ngkiosk1', 1440, 900, null, async (p) => { await p.getByRole('button', { name: 'Larger text' }).click(); await p.getByRole('button', { name: 'High contrast' }).click(); await scanAt(p); });
+await shot('d-entry-fail', 'desktop.html#/ngentry1', 1440, 900, null, async (p) => { await p.getByRole('button', { name: 'Car arrives' }).click(); await p.getByRole('button', { name: 'Take a ticket' }).click(); await p.getByText('Faults and connection').click(); await p.getByRole('button', { name: 'Break barrier' }).click(); await p.getByRole('button', { name: 'Take the ticket' }).click(); });
+await shot('d-help', 'desktop.html#/ngexit1', 1440, 900, null, async (p) => { await p.getByRole('button', { name: 'Help', exact: true }).click(); });
+await shot('h-override-blocked', 'hospital.html#/session/s_seed5', 1440, 900, H('u_ha'), async (p) => { await p.getByRole('button', { name: 'Open the exit gate' }).click(); });
+await shot('h-conflict', 'hospital.html#/facility/north', 1440, 900, H('u_pm'), async (p) => { await p.getByRole('button', { name: 'Set the count' }).click(); await p.getByLabel('Counted vehicles').fill('150'); await p.getByLabel('Reason type').selectOption('Other'); await p.getByLabel('Reason', { exact: true }).fill('Counted by hand on site'); await p.evaluate(() => window.__mg.run('sim.fill', { facilityId: 'north', full: false })); await p.getByRole('button', { name: 'Confirm' }).click(); });
+await shot('v-receipt', 'visitor.html#/receipt/R-70011-K7QM-Z4VN', 390, 844);
+await shot('d-override-exit', 'desktop.html#/ngexit1', 1440, 900, null, async (p) => { await p.getByRole('button', { name: 'Staff', exact: true }).click(); await p.getByLabel('Person').selectOption('u_so'); await p.getByLabel('Password').fill('demo'); await p.getByRole('button', { name: 'Sign in' }).click(); await p.getByRole('button', { name: 'Open a gate' }).click(); await p.getByLabel('Linked ticket').selectOption('s_seed5'); });
+await shot('h-gates', 'hospital.html#/gates', 1440, 900, H('u_ha'));
+await shot('p-keys', 'platform.html#/keys', 1440, 900, P('p_sa'));
+await shot('p-device', 'platform.html#/device/ngexit1', 1440, 900, P('p_sa'));
+await b.close();
